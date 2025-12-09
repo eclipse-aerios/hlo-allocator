@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hlo-allocator-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hlo-allocator
+  template:
+    metadata:
+      labels:
+        app: fake-allocator
+    spec:
+      imagePullSecrets:
+      - name: aerios-common-deployments
+      containers:
+      - name: hlo-allocator
+        image: "{{ .Values.image.repository }}"
+        imagePullPolicy: "{{ .Values.image.pullPolicy }}"
+        ports:
+        - containerPort: 80
+        env:
+        - name: API_URL
+          value: "{{ .Values.EnvVar.url }}"
+        - name: API_PORT
+          value: "{{ .Values.EnvVar.port }}"
+        - name: BOOTSTRAP_SERVERS
+          value: "{{ .Values.EnvVar.bootstrapServers }}"
+        - name: GROUP_ID
+          value: "{{ .Values.EnvVar.groupId }}"
+        - name: AUTO_OFFSET_RESET
+          value: "{{ .Values.EnvVar.autoOffsetReset }}"
+        - name: CONSUMER_TOPIC
+          value: "{{ .Values.EnvVar.consumerTopic }}"
+        - name: PRODUCER_TOPIC
+          value: "{{ .Values.EnvVar.producerTopic }}"
+        - name: K8S_SHIM_URL
+          value: "{{ .Values.EnvVar.k8sShimUrl }}"
+        - name: K8S_SHIM_PORT
+          value: "{{ .Values.EnvVar.k8sShimPort }}"

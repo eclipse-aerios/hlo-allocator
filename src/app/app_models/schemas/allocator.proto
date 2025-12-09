@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+import "hlo.proto";
+
+message ServiceComponentRequirement {
+    ServiceComponent service_component_definition = 2;
+    repeated InfrastructureElement infrastructure_element_candidates = 1;
+}
+
+message HLOAllocatorInput {
+    repeated ServiceComponentRequirement service_component_requirements  = 1;
+}
+
+message ServiceComponentAllocation {
+    optional InfrastructureElement old_allocated_infrastructure_element = 1;
+    ServiceComponent new_allocated_service_component = 2;
+}
+
+message HLODeploymentEngineOutput {
+    repeated ServiceComponentAllocation service_component_allocations = 1;
+}
