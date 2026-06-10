@@ -28,7 +28,7 @@ class CBClient:
             'application/json',
             'Accept':
             'application/json',
-            'aerios': 'true',
+            'aerOS': 'true',
             'Authorization': f'Bearer {self.m2m_cb_token}'
            }
 
@@ -66,7 +66,7 @@ class CBClient:
     @catch_requests_exceptions
     def patch_entity(self, entity_id, upd_object:dict) -> dict:
         '''
-            Upadte entity in aerios contiunuum
+            Upadte entity in aerOS contiunuum
             :input
             @param entity_id: the id of the queried entity
             @param upd_object: the  json object to update the entity with

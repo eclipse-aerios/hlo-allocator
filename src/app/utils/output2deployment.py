@@ -5,7 +5,7 @@ from app.app_models.py_files import allocator_pb2 as allocator
 from app.app_models.py_files import hlo_pb2 as hlo
 from app.utils.log import get_app_logger
 from app.api_clients.cb_client import CBClient
-from app.app_models import aerios_continuum as aerios_C
+from app.app_models import aeros_continuum as aeros_C
 
 logger = get_app_logger()
 
@@ -28,7 +28,7 @@ def get_service_allocation(payload):
     #  .... and its id (needed to get its status etc)
     scomponent_id = new_allocated_service_component.id
 
-    # Now we need to get its status (aerios continuum service component status, check aerios_continuum.py file)
+    # Now we need to get its status (aerOS continuum service component status, check aeros_continuum.py file)
     cb_client = CBClient()  # a client to Orion-CB
     jsonld_params = 'attrs=serviceComponentStatus&format=simplified'  # the ngsi-ld params for what we need
     scomponent_status_json = cb_client.query_entity(
@@ -39,7 +39,7 @@ def get_service_allocation(payload):
     # NOW LETS CHECK Wjhats is the status of the service component that arrived:
     # A) When migrating due to OVERLOAD:
     # We need to set and propagate old_allocated_IE (which is the one from which service component is evicted now)
-    if scomponent_status in [aerios_C.ServiceComponentStatusEnum.OVERLOAD]:
+    if scomponent_status in [aeros_C.ServiceComponentStatusEnum.OVERLOAD]:
         logger.info("IN Allocator OVERLOAD")
         # So we get it from current IE and set it to old_ie
         old_allocated_infrastructure_element = payload.service_component_definition.infrastructure_element
@@ -49,14 +49,14 @@ def get_service_allocation(payload):
     # B) When starting a new Allocation or selecting for a migration due to OVERLOAD
     # It is the time for AI select one IE from candidate IEs
     # Ofcourse (here fake implementation) pick a random one
-    if scomponent_status in [aerios_C.ServiceComponentStatusEnum.STARTING]:
+    if scomponent_status in [aeros_C.ServiceComponentStatusEnum.STARTING]:
         logger.info("IN Allocator STARTING")
         # When we are here we SHOULD have received candidate IE list from data-aggregator, so we do not worry, we will be able to retrive at least one
         if not new_allocated_service_component.infrastructure_element.id:
             new_allocated_service_component.infrastructure_element.MergeFrom(
                 payload.infrastructure_element_candidates[0])
 
-    if scomponent_status in [aerios_C.ServiceComponentStatusEnum.OVERLOAD]:
+    if scomponent_status in [aeros_C.ServiceComponentStatusEnum.OVERLOAD]:
         logger.info("IN Allocator OVERLOAD")
         # When we are here we SHOULD have received candidate IE list from data-aggregator, 
         # so we do not worry, we will be able to retrieve at least one, but in fact we select one!!
@@ -70,7 +70,7 @@ def get_service_allocation(payload):
 
     # C) When terminating just pass the message
     # Allocator does not care about this case
-    if scomponent_status in [aerios_C.ServiceComponentStatusEnum.REMOVING]:
+    if scomponent_status in [aeros_C.ServiceComponentStatusEnum.REMOVING]:
         logger.info("IN Allocator REMOVING")
 
     # So finally return our allocation

@@ -8,16 +8,16 @@ from app.utils.log import get_app_logger
 # from app.app_models.py_files import data_aggregator_pb2 as aggregator
 from app.app_models.py_files  import allocator_pb2 as allocator
 # from app.app_models.py_files import hlo_pb2 as hlo
-from app.app_models import aerios_continuum as aerios_c
+from app.app_models import aeros_continuum as aeros_c
 from app.utils.output2deployment import create_service_component_allocation
 
 logger = get_app_logger()
 
 ###################################################
-############ aerios Pydantic to Protobuf  ##########
+############ aerOS Pydantic to Protobuf  ##########
 
 
-# def get_proto_ports(payload: List[aerios_c.NetworkPort]) -> List[hlo.Port]:
+# def get_proto_ports(payload: List[aeros_c.NetworkPort]) -> List[hlo.Port]:
 #     """
 #         get protobuf NetworkPorts
 #     """
@@ -28,7 +28,7 @@ logger = get_app_logger()
 #     return ports
 
 
-# def get_proto_service(payload: aerios_c.Service) -> hlo.Service:
+# def get_proto_service(payload: aeros_c.Service) -> hlo.Service:
 #     """
 #         get protobuf Service
 #     """
@@ -38,7 +38,7 @@ logger = get_app_logger()
 
 
 # def get_service_component_constraints(
-#     payload: aerios_c.InfrastructureElementRequirements
+#     payload: aeros_c.InfrastructureElementRequirements
 # ) -> hlo.ServiceComponentConstraints:
 #     """
 #         get protobuf ServiceComponentConstraints
@@ -63,7 +63,7 @@ logger = get_app_logger()
 #     return service_component_constraints
 
 
-# def get_proto_domain(payload: aerios_c.Domain) -> hlo.Domain:
+# def get_proto_domain(payload: aeros_c.Domain) -> hlo.Domain:
 #     """
 #         get protobuf domain
 #     """
@@ -73,7 +73,7 @@ logger = get_app_logger()
 
 
 # def get_proto_llo(
-#         payload: aerios_c.LowLevelOrchestrator) -> hlo.LowLevelOrchestrator:
+#         payload: aeros_c.LowLevelOrchestrator) -> hlo.LowLevelOrchestrator:
 #     """
 #         get protobuf LLO
 #     """
@@ -85,7 +85,7 @@ logger = get_app_logger()
 
 
 # def get_protobuf_ie(
-#         payload: aerios_c.InfrastructureElement) -> hlo.InfrastructureElement:
+#         payload: aeros_c.InfrastructureElement) -> hlo.InfrastructureElement:
 #     """
 #         get protobuf ie
 #     """
@@ -104,7 +104,7 @@ logger = get_app_logger()
 
 
 # def get_service_components(
-#         payload: aerios_c.ServiceComponent) -> hlo.ServiceComponent:
+#         payload: aeros_c.ServiceComponent) -> hlo.ServiceComponent:
 #     """
 #         get protobuf service components
 #     """
@@ -130,7 +130,7 @@ logger = get_app_logger()
 
 
 # def get_service_component_requirement(
-#     payload: aerios_c.ServiceComponentRequirement
+#     payload: aeros_c.ServiceComponentRequirement
 # ) -> aggregator.ServiceComponentRequirement:
 #     """
 #         get protobuf Service Component Requirments
@@ -147,7 +147,7 @@ logger = get_app_logger()
 
 
 # def create_hloallocator_output(
-#         payload: aerios_c.HLOAllocatorOutput) -> aggregator.HLOAllocatorOutput:
+#         payload: aeros_c.HLOAllocatorOutput) -> aggregator.HLOAllocatorOutput:
 #     """
 #         Create kafka protobuf message for HLO_ALLOCATOR
 #     """

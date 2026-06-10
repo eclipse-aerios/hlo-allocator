@@ -18,7 +18,7 @@ from app import config
 from app.utils.log import get_app_logger
 
 logger = get_app_logger()
-logger.info('**Data aggregator service started**')
+logger.info('**Allocator service started**')
 logger.info("Development mode: %s", config.DEV)
 logger.info("CB URL: %s", config.API_URL)
 logger.info("CB PORT: %s", config.API_PORT)

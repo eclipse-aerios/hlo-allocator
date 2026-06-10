@@ -13,7 +13,8 @@ logger = get_app_logger()
 def run():
     '''
         Staying on a loop and awaiting redpanda messages
-
+        Messages should be binary formated and modeled according to protobuf models in gitlab:
+          https://gitlab.aeros-project.eu/wp3/t3.3/specs
     '''
     consumer = Consumer(consumer_config)
     # Subscribe to the topic
