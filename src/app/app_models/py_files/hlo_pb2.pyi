@@ -77,8 +77,9 @@ class Service(_message.Message):
     def __init__(self, id: _Optional[str] = ...) -> None: ...
 
 class ServiceComponent(_message.Message):
-    __slots__ = ["cliArgs", "credentials", "envVars", "exposePorts", "id", "image", "infrastructure_element", "isJob", "is_private", "ports", "service", "service_component_constraints"]
+    __slots__ = ["cliArgs", "containerType", "credentials", "envVars", "exposePorts", "id", "image", "infrastructure_element", "isJob", "is_private", "namespace", "ports", "service", "service_component_constraints", "timeout"]
     CLIARGS_FIELD_NUMBER: _ClassVar[int]
+    CONTAINERTYPE_FIELD_NUMBER: _ClassVar[int]
     CREDENTIALS_FIELD_NUMBER: _ClassVar[int]
     ENVVARS_FIELD_NUMBER: _ClassVar[int]
     EXPOSEPORTS_FIELD_NUMBER: _ClassVar[int]
@@ -87,10 +88,13 @@ class ServiceComponent(_message.Message):
     INFRASTRUCTURE_ELEMENT_FIELD_NUMBER: _ClassVar[int]
     ISJOB_FIELD_NUMBER: _ClassVar[int]
     IS_PRIVATE_FIELD_NUMBER: _ClassVar[int]
+    NAMESPACE_FIELD_NUMBER: _ClassVar[int]
     PORTS_FIELD_NUMBER: _ClassVar[int]
     SERVICE_COMPONENT_CONSTRAINTS_FIELD_NUMBER: _ClassVar[int]
     SERVICE_FIELD_NUMBER: _ClassVar[int]
+    TIMEOUT_FIELD_NUMBER: _ClassVar[int]
     cliArgs: _containers.RepeatedCompositeFieldContainer[ServiceComponentKeyValue]
+    containerType: str
     credentials: RepoCredentials
     envVars: _containers.RepeatedCompositeFieldContainer[ServiceComponentKeyValue]
     exposePorts: bool
@@ -99,10 +103,12 @@ class ServiceComponent(_message.Message):
     infrastructure_element: InfrastructureElement
     isJob: bool
     is_private: bool
+    namespace: str
     ports: _containers.RepeatedCompositeFieldContainer[Port]
     service: Service
     service_component_constraints: ServiceComponentConstraints
-    def __init__(self, id: _Optional[str] = ..., image: _Optional[str] = ..., ports: _Optional[_Iterable[_Union[Port, _Mapping]]] = ..., service: _Optional[_Union[Service, _Mapping]] = ..., service_component_constraints: _Optional[_Union[ServiceComponentConstraints, _Mapping]] = ..., infrastructure_element: _Optional[_Union[InfrastructureElement, _Mapping]] = ..., cliArgs: _Optional[_Iterable[_Union[ServiceComponentKeyValue, _Mapping]]] = ..., envVars: _Optional[_Iterable[_Union[ServiceComponentKeyValue, _Mapping]]] = ..., exposePorts: bool = ..., isJob: bool = ..., is_private: bool = ..., credentials: _Optional[_Union[RepoCredentials, _Mapping]] = ...) -> None: ...
+    timeout: str
+    def __init__(self, id: _Optional[str] = ..., image: _Optional[str] = ..., ports: _Optional[_Iterable[_Union[Port, _Mapping]]] = ..., service: _Optional[_Union[Service, _Mapping]] = ..., service_component_constraints: _Optional[_Union[ServiceComponentConstraints, _Mapping]] = ..., infrastructure_element: _Optional[_Union[InfrastructureElement, _Mapping]] = ..., cliArgs: _Optional[_Iterable[_Union[ServiceComponentKeyValue, _Mapping]]] = ..., envVars: _Optional[_Iterable[_Union[ServiceComponentKeyValue, _Mapping]]] = ..., exposePorts: bool = ..., isJob: bool = ..., is_private: bool = ..., credentials: _Optional[_Union[RepoCredentials, _Mapping]] = ..., containerType: _Optional[str] = ..., namespace: _Optional[str] = ..., timeout: _Optional[str] = ...) -> None: ...
 
 class ServiceComponentConstraints(_message.Message):
     __slots__ = ["constraints"]
