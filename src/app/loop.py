@@ -2,6 +2,8 @@
     Component runtime Control
     Subscribe to NATS and wait for events from HLO_DATA_AGGREGATOR....
 '''
+import asyncio
+
 import nats
 from nats.errors import TimeoutError as NatsTimeoutError
 from nats.js.api import AckPolicy, ConsumerConfig, DeliverPolicy, \
@@ -52,7 +54,39 @@ async def run():
         Messages should be binary formated and modeled according to protobuf models in gitlab:
           https://gitlab.aeros-project.eu/wp3/t3.3/specs
     '''
-    nc = await nats.connect(servers=consumer_config['bootstrap.servers'])
+    while True:
+        try:
+            await _consume_forever()
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            logger.exception(
+                "NATS consumer loop crashed; restarting consumer")
+            await asyncio.sleep(1)
+
+
+async def _on_error(ex: Exception) -> None:
+    logger.error("NATS client error: %s", ex)
+
+
+async def _on_disconnected() -> None:
+    logger.warning("NATS client disconnected")
+
+
+async def _on_reconnected() -> None:
+    logger.info("NATS client reconnected")
+
+
+async def _consume_forever():
+    nc = await nats.connect(
+        servers=consumer_config['bootstrap.servers'],
+        name=consumer_config['client.id'],
+        connect_timeout=consumer_config['connect.timeout'],
+        max_reconnect_attempts=consumer_config['max.reconnect.attempts'],
+        error_cb=_on_error,
+        disconnected_cb=_on_disconnected,
+        reconnected_cb=_on_reconnected,
+    )
 
     try:
         js = nc.jetstream()
