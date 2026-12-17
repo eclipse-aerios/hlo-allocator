@@ -4,7 +4,7 @@
     Use it as python module
     $ python3 -m  app.test_producer.fe_ep_fake
 '''
-from app.utils.kafka_client import produce_message
+from app.utils.nats_client import produce_message
 from app.utils.log import get_app_logger
 
 
@@ -19,7 +19,7 @@ pydantic_message = []
 
 def send_message():
     '''
-    Deliver message to redpanda
+    Deliver message to NATS
     '''
 
     try:
