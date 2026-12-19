@@ -1,9 +1,32 @@
+# Copyright (c) 2024 Contributors to the Eclipse Foundation
+#
+# See the NOTICE file(s) distributed with this work for additional
+# information regarding copyright ownership.
+#
+# This program and the accompanying materials are made available under
+# the terms of the Apache License, Version 2.0, which is available at
+# https://www.apache.org/licenses/LICENSE-2.0
+#
+# SPDX-License-Identifier: Apache-2.0
+
 '''
-    Protobuf and kafka related functions
+    Protobuf and message-broker related functions.
+
+    The broker is NATS JetStream; this replaces the previous RedPanda/Kafka
+    implementation. Function names mirror it (produce_message,
+    produce_binary_message, serialize_to_bytes, parse_from_bytes) so callers
+    only need to update the import.
 '''
 from typing import List
-from confluent_kafka import Producer, KafkaException
-from app.config import PRODUCER_TOPIC, producer_config
+
+import asyncio
+
+import nats
+from nats.js.api import RetentionPolicy, StorageType, StreamConfig
+from nats.js.errors import NotFoundError
+
+from app.config import (PRODUCER_TOPIC, STREAM_NAME, STREAM_SUBJECTS,
+                        producer_config)
 from app.utils.log import get_app_logger
 # from app.app_models.py_files import data_aggregator_pb2 as aggregator
 from app.app_models.py_files  import allocator_pb2 as allocator
@@ -170,7 +193,7 @@ logger = get_app_logger()
 
 def parse_from_bytes(data):
     '''
-        Parse received kafka protobuf message from binary to string
+        Parse a received NATS protobuf message from binary to string
     '''
     data_input = allocator.HLOAllocatorInput()
     data_input.ParseFromString(data)
@@ -189,7 +212,7 @@ def parse_from_bytes(data):
 
 def serialize_to_bytes(data_output):
     '''
-        Binary Serialize string to be sent to kafka as protobuf message
+        Binary serialize a message to be sent to NATS as a protobuf message
     '''
     return data_output.SerializeToString()
 
@@ -203,77 +226,74 @@ def serialize_to_bytes(data_output):
 #     return feinput
 
 
-def on_delivery(err, msg):
+def on_delivery(err, msg) -> None:
     '''
-     Callback for kafka delivering message
+     Callback kept for interface parity; NATS reports failures via
+     exceptions on publish() instead of a delivery callback.
     '''
     if err is not None:
         logger.error('Delivery failed: %s', err)
     else:
-        logger.info('Message delivered to %s [%s]', msg.topic(),
-                    msg.partition())
+        logger.info('Message delivered to %s', msg)
 
 
 ###################################################
-############ KAFKA RELATED  #######################
+############ NATS RELATED  ########################
 
 
-def produce_binary_message(binary_payload):
+async def _ensure_stream(js, subject=PRODUCER_TOPIC) -> None:
     '''
-    Deliver binary message to redpanda
+    Make sure the stream exists and covers the requested subject (idempotent).
     '''
-    producer = Producer(producer_config)
-    # Create protobuf message for redpanda
-    # According to protobuf service data model
-    # And (binary) serialize it
-    logger.info('Binary message: %s', binary_payload)
+    subjects = list(STREAM_SUBJECTS)
+    if subject and subject not in subjects:
+        subjects.append(subject)
 
     try:
-        # Sending a message to the topic
-        producer.produce(topic=PRODUCER_TOPIC,
-                         value=binary_payload,
-                         callback=on_delivery)
+        info = await js.stream_info(STREAM_NAME)
+    except NotFoundError:
+        await js.add_stream(
+            StreamConfig(
+                name=STREAM_NAME,
+                subjects=subjects,
+                retention=RetentionPolicy.WORK_QUEUE,
+                storage=StorageType.FILE,
+            ))
+        logger.info("NATS stream %s created with subjects %s", STREAM_NAME,
+                    subjects)
+        return
 
-        # Wait for delivery confirmation
-        producer.poll(5)
-
-    except KafkaException as e:
-        logger.error('Kafka Error: %s', e)
-
-    finally:
-        # Close the producer
-        producer.flush()
+    existing = list(info.config.subjects or [])
+    if subject and subject not in existing:
+        info.config.subjects = existing + [subject]
+        await js.update_stream(info.config)
+        logger.info("NATS stream %s updated to include subject %s",
+                    STREAM_NAME, subject)
 
 
-def produce_message(payload2allocator):
+async def produce_binary_message(binary_payload, *, subject=PRODUCER_TOPIC) -> None:
     '''
-    Deliver message to redpanda
+    Deliver binary message to NATS JetStream
     '''
-    producer = Producer(producer_config)
-    # Create protobuf message for redpanda
-    # According to protobuf service data model
-    # And (binary) serialize it
-    message =  create_service_component_allocation(payload=payload2allocator)
-    logger.info('Protobuf Message: %s', message)
-    protobuf_msg = serialize_to_bytes(message)
-    logger.info('Binary message: %s', protobuf_msg)
-
+    nc = await nats.connect(servers=producer_config['bootstrap.servers'],
+                            name=producer_config['client.id'],
+                            connect_timeout=producer_config['connect.timeout'])
     try:
-        # Sending a message to the topic
-        producer.produce(topic=PRODUCER_TOPIC,
-                         value=protobuf_msg,
-                         callback=on_delivery)
-
-        # Wait for delivery confirmation
-        producer.poll(5)
-
-    except KafkaException as e:
-        logger.error('Kafka Error: %s', e)
-
+        js = nc.jetstream()
+        await _ensure_stream(js, subject)
+        ack = await js.publish(subject, binary_payload, timeout=5)
+        logger.info('Message delivered to %s seq %s', subject, ack.seq)
     finally:
-        # Close the producer
-        producer.flush()
+        await nc.drain()
+
+
+async def produce_message(payload2allocator) -> None:
+    '''
+    Deliver message to NATS JetStream
+    '''
+    message = create_service_component_allocation(payload=payload2allocator)
+    await produce_binary_message(serialize_to_bytes(message))
 
 
 if __name__ == "__main__":
-    produce_message({'payload_key': 'payload'})
+    asyncio.run(produce_message({'payload_key': 'payload'}))
